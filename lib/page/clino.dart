@@ -200,7 +200,20 @@ class _ClinoState extends State<Clino> {
                             ),
                           );
                         }),
-
+                      if (!_isAbsolute)
+                        Transform.rotate(
+                          angle: 0,
+                          child: Align(
+                            alignment: Alignment(0.0, -0.87),
+                            child: Text(
+                              ((_compassAngle + 360) % 360).toStringAsFixed(0),
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 10,
+                              ),
+                            ),
+                          ),
+                        ),
                       Transform.rotate(
                         angle: _dipAngle >= 2
                             ? (_isAbsolute
@@ -295,6 +308,13 @@ class _ClinoState extends State<Clino> {
                       ),
                       Text(
                         'Dip: ${_dipAngle.toStringAsFixed(0)}°',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                        ),
+                      ),
+                      Text(
+                        'Heading: ${((_compassAngle + 360) % 360).toStringAsFixed(0)}°',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,

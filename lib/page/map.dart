@@ -190,6 +190,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                   TileLayer(
                     urlTemplate:
                         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    tileProvider: OfflineTileProvider(),
                     tileUpdateTransformer: TileUpdateTransformers.throttle(
                       const Duration(milliseconds: 300),
                     ),
