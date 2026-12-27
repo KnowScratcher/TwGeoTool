@@ -38,6 +38,7 @@ android {
 
     buildTypes {
         release {
+            signingConfigs.getByName("release")
             signingConfig = if (System.getenv("CI") == "true") {
                 signingConfigs.getByName("release")
             } else {
