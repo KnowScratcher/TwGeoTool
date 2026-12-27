@@ -1,7 +1,16 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
 android {
@@ -26,32 +35,16 @@ android {
     }
 
     signingConfigs {
-        if (System.getenv("CI") == "true") {
-            create("release") {
-                keyAlias = System.getenv("KEY_ALIAS")
-                keyPassword = System.getenv("KEY_PASSWORD")
-                storeFile = System.getenv("KEYSTORE_PATH")?.let { file(it) }
-                storePassword = System.getenv("KEYSTORE_PASSWORD")
-            }
+        create("release") {
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+            storeFile = keystoreProperties.getProperty("storeFile")?.let { file(it) }
+            storePassword = keystoreProperties.getProperty("storePassword")
         }
     }
-
     buildTypes {
         release {
-            signingConfigs.getByName("release")
-            signingConfig = if (System.getenv("CI") == "true") {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
-            }
-
-            // Enable code shrinking to reduce APK size
-            isMinifyEnabled = true
-            isShrinkResources = true
-        }
-        dependenciesInfo {
-            includeInApk = false
-            includeInBundle = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }

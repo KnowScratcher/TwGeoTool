@@ -12,72 +12,6 @@ on:
         default: '1.0.0'
   
 jobs:
-  build_apk:
-    name: Build Android APKs (Split)
-    runs-on: ubuntu-latest
-    permissions: write-all
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up Version
-        id: get_version
-        run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            # Strip the leading 'v'
-            VERSION="${GITHUB_REF_NAME#v}"
-          else
-            VERSION="${{ github.event.inputs.version }}"
-          fi
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
-          echo "Resolved release version: $VERSION"
-
-      - name: Print Version for verification
-        run: echo "Building version ${{ env.VERSION }}"
-
-      - name: Setup Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'zulu'
-          java-version: '21'
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        id: flutter-action
-        with:
-          channel: 'stable'
-          flutter-version: '3.44.4'
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Decode Keystore
-        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/release-keystore.jks
-
-      - name: Build Split APKs
-        env:
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEYSTORE_PATH: release-keystore.jks
-        run: flutter build apk --release --split-per-abi --split-debug-info=build/symbols
-
-      - name: Rename APK Artifacts
-        run: |
-          mv build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk twgeo-v${{ env.VERSION }}-armeabi-v7a.apk
-          mv build/app/outputs/flutter-apk/app-arm64-v8a-release.apk twgeo-v${{ env.VERSION }}-arm64-v8a.apk
-          mv build/app/outputs/flutter-apk/app-x86_64-release.apk twgeo-v${{ env.VERSION }}-x86_64.apk
-
-      - name: Upload APK Artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: twgeo-apk
-          path: |
-            twgeo-v${{ env.VERSION }}-armeabi-v7a.apk
-            twgeo-v${{ env.VERSION }}-arm64-v8a.apk
-            twgeo-v${{ env.VERSION }}-x86_64.apk
-
   build-ios-unsigned:
     name: Build Unsigned iOS IPA
     runs-on: macos-latest
@@ -115,7 +49,7 @@ jobs:
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: twgeo-ipa
+          name: twgeo-apk
           path: |
             twgeo-v${{ env.VERSION }}-unsigned.ipa
           
@@ -123,7 +57,7 @@ jobs:
     name: Upload to GitHub Release
     runs-on: ubuntu-latest
     permissions: write-all
-    needs: [build_apk, build-ios-unsigned]
+    needs: [build-ios-unsigned]
     steps:
       - name: Set up Version
         id: get_version
@@ -155,7 +89,7 @@ jobs:
           draft: true
           generate_release_notes: true
           overwrite_files: false
-          name: v${{ env.VERSION }}
+          name: Timety v${{ env.VERSION }}
           tag_name: v${{ env.VERSION }}
           files: |
             artifacts/*.apk
