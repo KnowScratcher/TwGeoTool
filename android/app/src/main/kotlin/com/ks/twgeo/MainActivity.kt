@@ -1,4 +1,4 @@
-package com.ks.twgeo.twgeo
+package com.ks.twgeo
 
 import io.flutter.embedding.android.FlutterActivity
 
